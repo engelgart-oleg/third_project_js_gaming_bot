@@ -1,38 +1,55 @@
 "use strict";
 
-// Gaming bot: Загадывание случайного числа от 1 до 100
-function createGuessGame() {
-    // Генерируем случайное число от 1 до 100
+// Gaming bot V2: Загадывание случайного числа от 1 до 100 с счетчиком попыток
+function startNewGame() {
+    // 1. Состояния в замыкании
     const targetNumber = Math.floor(Math.random() * 100) + 1;
+    let attemptsLeft = 10;
 
     // Внутренняя рекурсивная функция
     function play() {
-        const userInput = prompt("Угадай число от 1 до 100");
-
-        // 1. Проверка на "Отмену"
-        if (userInput === null) {
-            return alert("Игра окончена");
+        // Проверяем, не закончились ли попытки перед началом хода
+        if (attemptsLeft === 0) {
+            if (confirm("Попытки закончились, хотите сыграть еще?")) {
+                return startNewGame(); // Рекурсивный перезапуск всей игры
+            } else {
+                return alert("Игра окончена. До свидания!");
+            }
         }
 
-        // Преобразуем ввод в число
+        const userInput = prompt(`Угадай число от 1 до 100. Осталось попыток: ${attemptsLeft}`);
+
+        // 2. Обработка кнопки "Отмена"
+        if (userInput === null) {
+            return alert("Очень жаль, что вы уходите. До новых встреч!");
+        }
+
+        // Валидация ввода
         const userNumber = Number(userInput);
 
-        // 2. Проверка: введено ли число (isNaN) или пустая строка
         if (isNaN(userNumber) || userInput.trim() === "") {
             alert("Введи число!");
-            return play(); // Рекурсивный вызов (повтор попытки)
+            return play(); // Попытка не тратится, если введено не число
         }
 
-        // 3. Сравнение чисел
-        if (userNumber > targetNumber) {
-            alert("Загаданное число меньше");
-            return play(); // Рекурсивный вызов
-        } else if (userNumber < targetNumber) {
-            alert("Загаданное число больше");
-            return play(); // Рекурсивный вызов
+        // 3. Основная игровая логика
+        if (userNumber === targetNumber) {
+            if (confirm("Поздравляю, Вы угадали!!! Хотели бы сыграть еще?")) {
+                return startNewGame(); // Перезапуск
+            } else {
+                return alert("Спасибо за игру!");
+            }
         } else {
-            // 4. Победа!
-            return alert("Поздравляю, Вы угадали!!!");
+            // Уменьшаем количество попыток
+            attemptsLeft--;
+
+            if (userNumber > targetNumber) {
+                alert(`Загаданное число меньше, осталось попыток ${attemptsLeft}`);
+            } else {
+                alert(`Загаданное число больше, осталось попыток ${attemptsLeft}`);
+            }
+
+            return play(); // Переход к следующему шагу рекурсии
         }
     }
 
@@ -41,4 +58,4 @@ function createGuessGame() {
 }
 
 // Запуск игры
-createGuessGame();
+startNewGame();
